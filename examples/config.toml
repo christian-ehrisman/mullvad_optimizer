@@ -1,0 +1,60 @@
+# mullvad-optimizer configuration
+# CLI flags always override values set here.
+
+[relays]
+# Where to fetch the relay list, and how long to cache it locally.
+url = "https://api.mullvad.net/www/relays/all/"
+cache_ttl_minutes = 60
+# Relay types to consider ("wireguard", "bridge").
+types = ["wireguard"]
+active_only = true
+
+[filters]
+# Whitelist/blacklist glob patterns matched (case-insensitively) against
+# hostname, country code/name, city code/name, and provider.
+# include = ["se-*", "Germany", "31173"]   # keep only matching relays
+# exclude = ["us-nyc-*", "Quadranet"]      # drop matching relays
+include = []
+exclude = []
+# Shorthand property filters (combined with include/exclude):
+countries = []          # e.g. ["se", "de", "us"]
+cities = []             # e.g. ["got", "New York"]
+providers = []          # e.g. ["31173", "DataPacket"]
+owned_only = false      # only relays owned by Mullvad
+min_port_speed = 0      # minimum relay port speed in Gbps (e.g. 10)
+require_daita = false   # only DAITA-capable relays
+
+[ping]
+# Stage 1: cheap ICMP sweep across every matching relay.
+backend = "auto"        # "auto", "icmp" (in-process sockets), or "system" (ping binary)
+concurrency = 128
+count = 3
+interval_ms = 200
+timeout_ms = 1000
+
+[refine]
+# Stage 2: longer probe of the stage-1 leaders to measure jitter and loss.
+top = 20                # how many stage-1 leaders to refine
+count = 10
+interval_ms = 150
+timeout_ms = 1500
+concurrency = 16
+
+[bandwidth]
+# Stage 3 (optional): connect through each finalist and measure real download
+# throughput. Requires the Mullvad daemon; changes and restores the active relay.
+enabled = false
+top = 5
+url = "https://speed.cloudflare.com/__down?bytes=1000000000"
+duration_s = 8.0
+connect_timeout_s = 45.0
+settle_s = 1.0
+
+[score]
+# effective_latency = rtt_avg + jitter_weight*jitter + loss_weight_ms*loss_pct
+# With bandwidth results, latency and throughput are normalized 0..1 and
+# combined as latency_weight*latency - bandwidth_weight*throughput (lower wins).
+latency_weight = 1.0
+jitter_weight = 0.5
+loss_weight_ms = 5.0
+bandwidth_weight = 1.0

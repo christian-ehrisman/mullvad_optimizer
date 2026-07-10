@@ -1,0 +1,47 @@
+[project]
+name = "mullvad-optimizer"
+version = "0.1.0"
+description = "Find and select the fastest Mullvad VPN relays with tiered latency, jitter, and bandwidth testing"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Christian Ehrisman", email = "christian.ehrisman@gmail.com" }]
+keywords = ["mullvad", "vpn", "wireguard", "latency", "speedtest"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet",
+    "Topic :: System :: Networking",
+]
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+    "httpx>=0.27",
+    "icmplib>=3.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/cehrisman/mullvad-optimizer"
+
+[project.scripts]
+mullvad-optimizer = "mullvad_optimizer.cli:main"
+mvopt = "mullvad_optimizer.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mullvad_optimizer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
