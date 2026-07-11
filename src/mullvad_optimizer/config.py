@@ -15,7 +15,9 @@ from pathlib import Path
 APP_NAME = "mullvad-optimizer"
 CONFIG_ENV_VAR = "MULLVAD_OPTIMIZER_CONFIG"
 RELAY_API_URL = "https://api.mullvad.net/www/relays/all/"
-DEFAULT_BANDWIDTH_URL = "https://speed.cloudflare.com/__down?bytes=1000000000"
+# Cloudflare rejects __down requests much above ~90 MB with HTTP 403; the
+# downloader loops requests until duration_s is filled, so 50 MB is plenty.
+DEFAULT_BANDWIDTH_URL = "https://speed.cloudflare.com/__down?bytes=50000000"
 
 
 def config_dir() -> Path:
@@ -78,6 +80,10 @@ class BandwidthConfig:
     duration_s: float = 8.0
     connect_timeout_s: float = 45.0
     settle_s: float = 1.0
+    fast_fail: bool = False
+    fast_fail_ratio: float = 0.5
+    fast_fail_min_observations_s: float = 2.0
+    fast_fail_sustained_s: float = 2.0
 
 
 @dataclass
@@ -196,6 +202,15 @@ url = "{DEFAULT_BANDWIDTH_URL}"
 duration_s = 8.0
 connect_timeout_s = 45.0
 settle_s = 1.0
+# Fast-fail: stop bandwidth tests early for relays that are clearly slower than
+# the best throughput seen so far in this run. After the first relay completes a
+# full test, subsequent relays are compared against the best. If a relay's
+# throughput stays below fast_fail_ratio of the best for fast_fail_sustained_s
+# seconds (after fast_fail_min_observations_s of warm-up), the test stops.
+fast_fail = false
+fast_fail_ratio = 0.5            # stop if throughput < 50% of best
+fast_fail_min_observations_s = 2.0  # minimum warm-up before fast-fail can trigger
+fast_fail_sustained_s = 2.0      # how long throughput must stay below the ratio
 
 [score]
 # effective_latency = rtt_avg + jitter_weight*jitter + loss_weight_ms*loss_pct

@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../wireproxy-mullvad-manager"
+		}
+	],
+	"settings": {
+		"python.defaultInterpreterPath": "/Users/christian/repos/mullvad_optimizer/.venv/bin/python"
+	}
+}

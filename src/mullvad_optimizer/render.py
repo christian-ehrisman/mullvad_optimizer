@@ -51,11 +51,27 @@ class RichHooks:
         self.progress.advance(self.tasks[stage])
 
     def stage_done(self, stage: str, note: str | None = None) -> None:
+        if stage == "bandwidth" and "bw_download" in self.tasks:
+            self.progress.remove_task(self.tasks.pop("bw_download"))
         if note:
             self.progress.console.print(f"[dim]{note}[/dim]")
 
     def note(self, message: str) -> None:
         self.progress.console.print(f"[dim]• {message}[/dim]")
+
+    def bandwidth_start(self, hostname: str, duration_s: float) -> None:
+        description = f"  ↓ {hostname} [dim]connecting…[/dim]"
+        if "bw_download" not in self.tasks:
+            self.tasks["bw_download"] = self.progress.add_task(description, total=duration_s)
+        else:
+            self.progress.reset(self.tasks["bw_download"], total=duration_s, description=description)
+
+    def bandwidth_tick(self, hostname: str, mbps: float, seconds: float) -> None:
+        self.progress.update(
+            self.tasks["bw_download"],
+            completed=seconds,
+            description=f"  ↓ {hostname} [bold magenta]{mbps:,.1f} Mbps[/bold magenta]",
+        )
 
 
 def _fmt_latency(ms: float | None) -> Text:
@@ -108,7 +124,10 @@ def results_table(report: PipelineReport, limit: int) -> Table:
         ]
         if show_bw:
             if rr.bandwidth and rr.bandwidth.error is None:
-                row.append(f"{rr.bandwidth.mbps:.0f}")
+                if rr.bandwidth.fast_failed:
+                    row.append(f"{rr.bandwidth.mbps:.0f} ⚡")
+                else:
+                    row.append(f"{rr.bandwidth.mbps:.0f}")
             elif rr.bandwidth:
                 row.append(Text("err", style="red"))
             else:

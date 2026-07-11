@@ -106,6 +106,7 @@ class BandwidthResult:
     seconds: float = 0.0
     bytes: int = 0
     error: str | None = None
+    fast_failed: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -113,6 +114,7 @@ class BandwidthResult:
             "seconds": round(self.seconds, 2),
             "bytes": self.bytes,
             "error": self.error,
+            "fast_failed": self.fast_failed,
         }
 
 

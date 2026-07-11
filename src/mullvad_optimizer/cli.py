@@ -148,6 +148,14 @@ MinSpeedOpt = Annotated[
 DaitaOpt = Annotated[
     Optional[bool], typer.Option("--daita/--no-daita", help="Only DAITA-capable relays.", show_default=False)
 ]
+FastFailOpt = Annotated[
+    Optional[bool],
+    typer.Option(
+        "--fast-fail/--no-fast-fail",
+        help="Stop bandwidth tests early for relays clearly slower than the best seen so far.",
+        show_default="config: off",
+    ),
+]
 
 
 def _load_config_or_exit(path: Path | None) -> Config:
@@ -246,6 +254,7 @@ def _run_test(
     top: int | None,
     bandwidth: bool | None,
     bandwidth_top: int | None,
+    fast_fail: bool | None,
     apply: bool,
     limit: int,
     refresh: bool,
@@ -256,6 +265,8 @@ def _run_test(
     refine_top = top if top is not None else cfg.refine.top
     run_bandwidth = bandwidth if bandwidth is not None else cfg.bandwidth.enabled
     bw_top = bandwidth_top if bandwidth_top is not None else cfg.bandwidth.top
+    if fast_fail is not None:
+        cfg.bandwidth.fast_fail = fast_fail
 
     _require_mullvad(need_daemon=run_bandwidth or apply)
     relays = _gather_relays(cfg, refresh)
@@ -315,6 +326,7 @@ def test(
         Optional[int],
         typer.Option("--bandwidth-top", "-k", help="Finalists to bandwidth-test.", show_default="config: 5"),
     ] = None,
+    fast_fail: FastFailOpt = None,
     apply: Annotated[
         bool, typer.Option("--apply", help="Set and connect to the best relay when done.")
     ] = False,
@@ -332,6 +344,7 @@ def test(
         include=include, exclude=exclude,
         owned=owned, min_speed=min_speed, daita=daita,
         top=top, bandwidth=bandwidth, bandwidth_top=bandwidth_top,
+        fast_fail=fast_fail,
         apply=apply, limit=limit, refresh=refresh, json_out=json_out,
     )
 
@@ -361,6 +374,7 @@ def apply(
         Optional[int],
         typer.Option("--bandwidth-top", "-k", help="Finalists to bandwidth-test.", show_default="config: 5"),
     ] = None,
+    fast_fail: FastFailOpt = None,
     limit: Annotated[
         int, typer.Option("--limit", "-l", help="Rows to show in the results table.")
     ] = 20,
@@ -375,6 +389,7 @@ def apply(
         include=include, exclude=exclude,
         owned=owned, min_speed=min_speed, daita=daita,
         top=top, bandwidth=bandwidth, bandwidth_top=bandwidth_top,
+        fast_fail=fast_fail,
         apply=True, limit=limit, refresh=refresh, json_out=json_out,
     )
 
