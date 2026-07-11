@@ -1,6 +1,5 @@
 """Tests for the bandwidth fast-fail heuristic."""
 
-from conftest import make_relay
 
 from mullvad_optimizer.config import BandwidthConfig
 from mullvad_optimizer.models import BandwidthResult

@@ -1,18 +1,17 @@
 # mullvad-optimizer
 
-Find — and optionally switch to — the fastest Mullvad VPN relay, quickly and
-cheaply, using a tiered testing pipeline:
+Find the fastest Mullvad VPN relay and optionally switch to it. Testing runs in
+three stages:
 
-1. **Ping sweep** — every relay matching your filters is probed concurrently
-   with cheap ICMP (in-process unprivileged sockets when the OS allows it,
-   falling back to the system `ping` binary). Hundreds of relays finish in
-   seconds.
+1. **Ping sweep** — every relay matching your filters gets pinged concurrently
+   via ICMP (in-process sockets when the OS allows it, otherwise the system
+   `ping` binary). Hundreds of relays finish in seconds.
 2. **Refine** — the top N leaders (default 20) get a longer probe to measure
    stable latency, jitter, and packet loss.
-3. **Bandwidth** (optional) — the top K finalists (default 5) are actually
-   connected through the Mullvad daemon and a real download test runs over the
-   tunnel. Your previous relay constraint and connection state are restored
-   afterwards unless you asked to apply the winner.
+3. **Bandwidth** (optional) — the top K finalists (default 5) are connected
+   through the Mullvad daemon and a download test runs over the tunnel. Your
+   previous relay constraint and connection state are restored afterwards
+   unless you asked to apply the winner.
 
 Ranking uses an *effective latency* — `rtt_avg + jitter_weight·jitter +
 loss_weight·loss%` — and, when bandwidth was measured, a normalized

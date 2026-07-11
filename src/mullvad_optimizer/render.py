@@ -19,7 +19,7 @@ from rich.progress import (
 from rich.table import Table
 from rich.text import Text
 
-from .models import PipelineReport, Relay, RelayResult
+from .models import PipelineReport, Relay
 
 console = Console()
 err_console = Console(stderr=True)

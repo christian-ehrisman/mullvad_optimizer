@@ -10,7 +10,6 @@ the best relay is being applied.
 from __future__ import annotations
 
 import asyncio
-import time
 from typing import Protocol
 
 from . import mullvad_cli
