@@ -25,14 +25,24 @@ latency/throughput blend. All weights are configurable.
 
 ## Install
 
+Not yet on PyPI. Install from the GitHub repo with [uv](https://docs.astral.sh/uv/):
+
 ```sh
-# with uv
-uv tool install mullvad-optimizer
+uv tool install git+https://github.com/cehrisman/mullvad-optimizer
+```
 
-# from a checkout
-uv sync && uv run mvopt --help
+Or clone and run in-place:
 
-# homebrew (once published to PyPI; see Formula/)
+```sh
+git clone https://github.com/cehrisman/mullvad-optimizer
+cd mullvad-optimizer
+uv sync
+uv run mvopt --help
+```
+
+Homebrew (from a checkout):
+
+```sh
 brew install ./Formula/mullvad-optimizer.rb
 ```
 
